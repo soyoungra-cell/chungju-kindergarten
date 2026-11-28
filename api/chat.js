@@ -8,6 +8,7 @@
 //   ANTHROPIC_API_KEY   Claude API 키 (필수)
 //   ALLOWED_ORIGINS     채팅을 허용할 홈페이지 주소, 쉼표로 구분 (선택)
 //   CHAT_MODEL          사용할 모델 (선택, 기본 claude-opus-5-5)
+//   CHATBOT_SOURCE_URL  상담 자료를 읽어올 주소 (선택, 기본 GitHub main 가지의 chatbot 폴더)
 
 const fs = require("fs");
 const path = require("path");
@@ -28,24 +29,56 @@ const MAX_CHARS = 2000;          // 한 번에 보낼 수 있는 글자 수
 const RATE_LIMIT = 20;           // 같은 사람이 10분 동안 보낼 수 있는 질문 수
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
-// ── 상담 원칙과 참고자료 읽기 (서버가 켜질 때 한 번) ──
-const ROOT = path.join(process.cwd(), "chatbot");
-const INSTRUCTIONS = fs.readFileSync(path.join(ROOT, "instructions.md"), "utf8");
-const KNOWLEDGE = fs.readdirSync(path.join(ROOT, "knowledge"))
-  .filter((f) => f.endsWith(".md"))
-  .sort()
-  .map((f) => `<document name="${f}">\n${fs.readFileSync(path.join(ROOT, "knowledge", f), "utf8").trim()}\n</document>`)
-  .join("\n\n");
+// ── 상담 원칙과 참고자료 읽기 ──
+// GitHub 저장소의 chatbot 폴더에서 읽어옵니다. 그래서 GitHub에서 .md 파일을 고치면
+// 서버를 다시 배포하지 않아도 10분 안에 챗봇에 반영됩니다.
+// 읽을 참고자료 목록은 chatbot/knowledge/files.txt 에 한 줄에 하나씩 적습니다.
+const SOURCE_URL = (process.env.CHATBOT_SOURCE_URL ||
+  "https://raw.githubusercontent.com/soyoungra-cell/chungju-kindergarten/main/chatbot/").replace(/\/?$/, "/");
+const LOCAL_ROOT = path.join(process.cwd(), "chatbot");
+const REFRESH_MS = 10 * 60 * 1000;
+let loaded = null;          // { system, at }
 
-const SYSTEM = [
-  { type: "text", text: INSTRUCTIONS },
-  {
-    type: "text",
-    text: `# 참고자료\n아래 자료를 바탕으로 상담합니다.\n\n${KNOWLEDGE}`,
-    // 참고자료는 매번 같으므로 1시간 동안 저장해 두고 재사용합니다(비용 절약).
-    cache_control: { type: "ephemeral", ttl: "1h" },
-  },
-];
+async function readSource(rel) {
+  try {
+    const r = await fetch(SOURCE_URL + rel.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" });
+    if (r.ok) return await r.text();
+    throw new Error(`HTTP ${r.status}`);
+  } catch (e) {
+    const local = path.join(LOCAL_ROOT, rel);       // 내 컴퓨터에서 시험할 때
+    if (fs.existsSync(local)) return fs.readFileSync(local, "utf8");
+    throw new Error(`${rel}: ${e.message}`);
+  }
+}
+
+async function buildSystem() {
+  const instructions = await readSource("instructions.md");
+  const list = (await readSource("knowledge/files.txt"))
+    .split("\n").map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
+  const docs = await Promise.all(list.map(async (f) =>
+    `<document name="${f}">\n${(await readSource("knowledge/" + f)).trim()}\n</document>`));
+  return [
+    { type: "text", text: instructions.trim() },
+    {
+      type: "text",
+      text: `# 참고자료\n아래 자료를 바탕으로 상담합니다.\n\n${docs.join("\n\n")}`,
+      // 참고자료는 매번 같으므로 1시간 동안 저장해 두고 재사용합니다(비용 절약).
+      cache_control: { type: "ephemeral", ttl: "1h" },
+    },
+  ];
+}
+
+async function getSystem() {
+  if (loaded && Date.now() - loaded.at < REFRESH_MS) return loaded.system;
+  try {
+    loaded = { system: await buildSystem(), at: Date.now() };
+  } catch (e) {
+    console.error("chatbot 자료 읽기 실패", e.message);
+    if (!loaded) throw e;                            // 예전에 읽어둔 자료가 있으면 그대로 씁니다
+    loaded.at = Date.now() - REFRESH_MS + 60 * 1000; // 1분 뒤 다시 시도
+  }
+  return loaded.system;
+}
 
 const client = new Anthropic(); // ANTHROPIC_API_KEY 환경변수를 자동으로 읽습니다.
 
@@ -114,10 +147,11 @@ module.exports = async (req, res) => {
   res.statusCode = 200;
 
   try {
+    const system = await getSystem();
     const stream = client.beta.messages.stream({
       model: MODEL,
       max_tokens: 4000,
-      system: SYSTEM,
+      system,
       messages,
       // 일상 상담에는 깊은 추론이 필요 없어 'low'로 빠르고 저렴하게 답합니다.
       output_config: { effort: "low" },

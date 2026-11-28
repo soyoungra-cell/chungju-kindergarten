@@ -25,12 +25,13 @@
 | 경기도육아종합지원센터 상담 사례집(2022) | `chatbot/knowledge/05_gyeonggi_casebook.md` |
 | 첫 인사말, 추천 질문 버튼 | `index.html`의 `CHAT_WELCOME`, `CHAT_CHIPS` |
 
-새 자료를 넣으려면 `chatbot/knowledge/` 폴더에 `06_새자료.md`처럼 파일을 추가하면 됩니다. GitHub에 올리면 Vercel이 자동으로 다시 배포합니다.
+챗봇 서버는 GitHub의 main 가지에 있는 이 폴더를 직접 읽어요. 그래서 GitHub에서 .md 파일을 고치면 **다시 배포하지 않아도 10분 안에** 챗봇 답변에 반영됩니다.
+새 자료를 넣으려면 `chatbot/knowledge/` 폴더에 `06_새자료.md`처럼 파일을 올리고, `chatbot/knowledge/files.txt`에 파일 이름을 한 줄 추가하세요.
 참고: 이 폴더의 파일은 공개 저장소와 홈페이지 주소로 누구나 볼 수 있습니다. 개인정보는 넣지 마세요.
 
 ## 처음 한 번만 하는 설정 (Vercel)
 
-1. Vercel에서 이 저장소(`chungju-kindergarten`)를 프로젝트로 가져옵니다(Import).
+1. Vercel 프로젝트 `chungju-kindergarten`에 챗봇 서버(`api/chat.js`, `package.json`, `vercel.json`)가 올라가 있습니다. `api/chat.js`를 고쳤을 때만 다시 배포하면 됩니다.
 2. **Settings → Environment Variables**에 넣습니다.
 
 | 이름 | 값 | 필수 |
@@ -38,6 +39,7 @@
 | `ANTHROPIC_API_KEY` | Claude API 키 (console.anthropic.com → API Keys) | 필수 |
 | `ALLOWED_ORIGINS` | 챗봇을 쓸 홈페이지 주소, 쉼표로 구분. 기본값 `https://soyoungra-cell.github.io` | 선택 |
 | `CHAT_MODEL` | 사용할 모델. 기본값 `claude-opus-5-5` | 선택 |
+| `CHATBOT_SOURCE_URL` | 상담 자료를 읽어올 주소. 기본값은 GitHub main 가지의 `chatbot/` 폴더 | 선택 |
 
 3. Vercel 프로젝트 주소가 `chungju-kindergarten.vercel.app`이 아니면 `index.html`의 `CHAT_API_REMOTE` 한 줄을 실제 주소로 바꿉니다.
 4. API 키는 절대 GitHub에 올리지 마세요. console.anthropic.com의 **Limits**에서 월 사용 한도를 정해두면 비용이 예상보다 커지지 않습니다.
