@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "chatbot/**",
+      "maxDuration": 60
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "chungju-kindergarten",
+  "private": true,
+  "description": "충주어린이집 홈페이지 + 아이양육 상담 챗봇(Claude)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0"
+  }
+}
