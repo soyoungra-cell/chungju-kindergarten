@@ -1424,10 +1424,6 @@
     }
     .cf-bubble {
       display: block;
-      background: none;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
       animation: cfPulse 2s ease-in-out infinite;
     }
     .cf-bubble:hover { animation-play-state: paused; }
@@ -1472,129 +1468,6 @@
     @media (prefers-reduced-motion: reduce) {
       .chatbot-float { animation: none; }
       .cf-bubble { animation: none; }
-    }
-
-
-    /* ───── 아이양육 상담 챗봇 (Claude) ───── */
-    .chat-panel {
-      position: fixed;
-      right: 24px; bottom: 24px;
-      z-index: 1000;
-      width: 390px;
-      height: min(640px, calc(100vh - 48px));
-      height: min(640px, calc(100dvh - 48px));
-      display: flex;
-      flex-direction: column;
-      background: var(--white);
-      border-radius: 22px;
-      box-shadow: 0 18px 48px rgba(27,79,156,0.22), 0 2px 8px rgba(61,44,44,0.08);
-      overflow: hidden;
-      font-family: 'Noto Sans KR', sans-serif;
-      opacity: 0;
-      transform: translateY(16px) scale(.98);
-      pointer-events: none;
-      transition: opacity .22s ease, transform .22s ease;
-    }
-    .chat-panel.open { opacity: 1; transform: none; pointer-events: auto; }
-    .chat-head {
-      display: flex; align-items: center; gap: 12px;
-      padding: 16px 16px 14px 18px;
-      background: var(--navy);
-      color: #fff;
-    }
-    .chat-head img { width: 40px; height: 40px; border-radius: 50%; background: #fff; object-fit: contain; flex-shrink: 0; }
-    .chat-head .ch-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
-    .chat-head .ch-sub { font-size: 12px; opacity: .82; margin-top: 2px; }
-    .chat-head .ch-btns { margin-left: auto; display: flex; gap: 4px; }
-    .chat-head button {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 0; background: rgba(255,255,255,0.14); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 12px; font-family: inherit;
-    }
-    .chat-head button:hover { background: rgba(255,255,255,0.26); }
-    .chat-head .ch-reset { width: auto; padding: 0 12px; border-radius: 17px; }
-    .chat-log {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 16px 8px;
-      background: var(--navy-light);
-      display: flex; flex-direction: column; gap: 10px;
-      overscroll-behavior: contain;
-    }
-    .chat-msg {
-      max-width: 86%;
-      padding: 11px 14px;
-      border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-    .chat-msg.bot { align-self: flex-start; background: var(--white); color: var(--text-dark); border-top-left-radius: 4px; box-shadow: var(--shadow-sm); }
-    .chat-msg.me  { align-self: flex-end; background: var(--navy); color: #fff; border-top-right-radius: 4px; }
-    .chat-msg.err { align-self: center; background: #FFF4F2; color: #A33A2A; font-size: 13px; }
-    .chat-msg a { color: inherit; text-decoration: underline; }
-    .chat-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
-    .chat-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--navy-mid); opacity: .35; animation: chatDot 1.2s infinite; }
-    .chat-typing i:nth-child(2) { animation-delay: .2s; }
-    .chat-typing i:nth-child(3) { animation-delay: .4s; }
-    @keyframes chatDot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-    .chat-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; }
-    .chat-chips button {
-      border: 1.5px solid rgba(27,79,156,0.22);
-      background: var(--white); color: var(--navy);
-      border-radius: 18px; padding: 7px 13px;
-      font-size: 13px; font-weight: 500; font-family: inherit;
-      cursor: pointer;
-    }
-    .chat-chips button:hover { background: var(--navy-light); }
-    .chat-form {
-      display: flex; align-items: flex-end; gap: 8px;
-      padding: 10px 12px 8px;
-      border-top: var(--border);
-      background: var(--white);
-    }
-    .chat-form textarea {
-      flex: 1;
-      resize: none;
-      border: 1.5px solid rgba(61,44,44,0.14);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 16px; /* 16px 미만이면 아이폰에서 화면이 확대됩니다 */
-      line-height: 1.45;
-      font-family: inherit;
-      color: var(--text-dark);
-      max-height: 120px;
-      outline: none;
-    }
-    .chat-form textarea:focus { border-color: var(--navy-mid); }
-    .chat-form button {
-      width: 44px; height: 44px; flex-shrink: 0;
-      border-radius: 50%; border: 0;
-      background: var(--navy); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer;
-    }
-    .chat-form button:disabled { opacity: .4; cursor: default; }
-    .chat-note { font-size: 11.5px; color: var(--text-mid); text-align: center; padding: 0 14px 10px; background: var(--white); line-height: 1.5; }
-    .chat-note a { color: var(--navy); }
-    body.chat-open .chatbot-float,
-    body.chat-open .music-btn { display: none; }
-    @media (max-width: 768px) {
-      .chat-panel {
-        right: 0; bottom: 0; left: 0;
-        width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        border-radius: 0;
-      }
-      body.chat-open { overflow: hidden; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .chat-panel { transition: none; }
-      .chat-typing i { animation: none; opacity: .6; }
     }
 
     /* ───── 제목 글꼴 (명조체) ───── */
@@ -1775,7 +1648,6 @@
 <g id="i-close"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></g>
 <g id="i-chev-l"><path d="M15 6l-6 6 6 6"/></g>
 <g id="i-chev-r"><path d="M9 6l6 6-6 6"/></g>
-<g id="i-send"><path d="M4 12 20 4l-4 16-4-7Z"/><path d="M12 13l8-9"/></g>
 </defs></svg>
 <!-- ══════════════ NAV ══════════════ -->
 <nav>
@@ -2480,7 +2352,7 @@
         <a href="https://open.kakao.com/o/sqMRm9tf" target="_blank" class="btn btn-kakao"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>카카오톡으로 문의</a>
         <a href="https://www.instagram.com/043_852_2493?igsh=MTZsYjV1YjUwcWR0Mg==" target="_blank" class="btn btn-insta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-insta"/></svg>인스타그램 DM</a>
         <a href="tel:043-852-2493" class="btn btn-phone"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>전화 문의</a>
-        <button type="button" onclick="openChat()" class="btn btn-mint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg>육아상담 챗봇</button>
+        <a href="https://claude.ai/artifact/F6feWagacSPeaR3PNd1fcc" target="_blank" rel="noopener" class="btn btn-mint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg>육아상담 챗봇</a>
       </div>
       <p class="cta-note">자녀 양육에 대한 궁금증이 생기실 때 언제든 편하게 도움을 받으실 수 있는 충주어린이집 학부모상담 챗봇입니다.</p>
     </div>
@@ -2509,30 +2381,9 @@
 <!-- ══════════════ 챗봇 플로팅 배너 ══════════════ -->
 <div class="chatbot-float" id="chatbotFloat">
   <button type="button" class="cf-close" onclick="closeChatbotFloat()" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-  <button type="button" class="cf-bubble" onclick="openChat()" aria-label="아이양육 상담 챗봇 열기">
+  <a href="https://claude.ai/artifact/F6feWagacSPeaR3PNd1fcc" target="_blank" rel="noopener" class="cf-bubble">
     <img src="images/chatbot-badge.png" alt="충주어린이집 아이양육챗봇 - 클릭하여 상담하기" class="cf-badge-img">
-  </button>
-</div>
-
-<!-- ══════════════ 아이양육 상담 챗봇 창 (Claude) ══════════════ -->
-<div class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" aria-hidden="true">
-  <div class="chat-head">
-    <img src="images/logo.png" alt="">
-    <div>
-      <div class="ch-title" id="chatTitle">아이양육 상담 챗봇</div>
-      <div class="ch-sub">충주어린이집 · AI 상담</div>
-    </div>
-    <div class="ch-btns">
-      <button type="button" class="ch-reset" onclick="resetChat()" title="대화 새로 시작">새 대화</button>
-      <button type="button" onclick="closeChat()" aria-label="챗봇 닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-  </div>
-  <div class="chat-log" id="chatLog" aria-live="polite"></div>
-  <form class="chat-form" id="chatForm" autocomplete="off">
-    <textarea id="chatInput" rows="1" maxlength="2000" placeholder="아이 키우며 궁금한 점을 적어주세요" aria-label="질문 입력"></textarea>
-    <button type="submit" id="chatSend" aria-label="보내기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></button>
-  </form>
-  <div class="chat-note">AI가 답하는 상담이에요. 응급 상황은 119, 자세한 상담은 <a href="tel:043-852-2493">043-852-2493</a></div>
+  </a>
 </div>
 
 <script>
@@ -2545,159 +2396,6 @@
   function closeChatbotFloat() {
     chatbotFloat.classList.add('hidden');
     sessionStorage.setItem('chatbotFloatClosed', '1');
-  }
-
-
-  /* ───── 아이양육 상담 챗봇 (Claude) ─────
-     홈페이지가 GitHub Pages에 있을 때는 Vercel에 올린 챗봇 서버 주소로 질문을 보냅니다.
-     Vercel 프로젝트 주소가 바뀌면 아래 CHAT_API_REMOTE 한 줄만 고치면 됩니다. */
-  var CHAT_API_REMOTE = 'https://chungju-kindergarten.vercel.app/api/chat';
-  var CHAT_API = /github\.io$/.test(location.hostname) ? CHAT_API_REMOTE : '/api/chat';
-  var CHAT_KEY = 'chungjuChatHistory';
-  var CHAT_WELCOME = '안녕하세요, 충주어린이집 아이양육 상담 챗봇이에요.\n잠, 식사, 떼쓰기, 배변, 어린이집 적응처럼 아이 키우며 생기는 고민을 편하게 이야기해 주세요. 아이의 개월 수를 함께 알려주시면 더 꼭 맞게 도와드릴 수 있어요.';
-  var CHAT_CHIPS = ['밤에 늦게 자요', '밥을 잘 안 먹어요', '울면서 떼를 써요', '기저귀는 언제 떼나요?', '어린이집 적응이 걱정돼요', '입소 준비물이 궁금해요'];
-  var chatPanel = document.getElementById('chatPanel');
-  var chatLog = document.getElementById('chatLog');
-  var chatForm = document.getElementById('chatForm');
-  var chatInput = document.getElementById('chatInput');
-  var chatSend = document.getElementById('chatSend');
-  var chatHistory = [];
-  var chatBusy = false;
-  var chatLastFocus = null;
-
-  try { chatHistory = JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]') || []; } catch (e) { chatHistory = []; }
-  function saveChat() { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory.slice(-30))); } catch (e) {} }
-
-  function chatFormat(text) {
-    var esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    esc = esc.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-    esc = esc.replace(/^#{1,6}\s*/gm, '');
-    esc = esc.replace(/(0\d{1,2}-\d{3,4}-\d{4}|\b1(?:19|12|09)\b|1577-0199)/g, function (n) { return '<a href="tel:' + n + '">' + n + '</a>'; });
-    return esc;
-  }
-  function addMsg(role, text) {
-    var el = document.createElement('div');
-    el.className = 'chat-msg ' + role;
-    if (text) el.innerHTML = chatFormat(text);
-    chatLog.appendChild(el);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    return el;
-  }
-  function renderChips() {
-    var box = document.createElement('div');
-    box.className = 'chat-chips';
-    CHAT_CHIPS.forEach(function (q) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = q;
-      b.onclick = function () { sendChat(q); };
-      box.appendChild(b);
-    });
-    chatLog.appendChild(box);
-  }
-  function renderChat() {
-    chatLog.innerHTML = '';
-    addMsg('bot', CHAT_WELCOME);
-    if (!chatHistory.length) renderChips();
-    chatHistory.forEach(function (m) { addMsg(m.role === 'user' ? 'me' : 'bot', m.content); });
-  }
-  function openChat() {
-    chatLastFocus = document.activeElement;
-    if (!chatLog.childElementCount) renderChat();
-    chatPanel.classList.add('open');
-    chatPanel.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('chat-open');
-    chatLog.scrollTop = chatLog.scrollHeight;
-    setTimeout(function () { chatInput.focus(); }, 60);
-  }
-  function closeChat() {
-    chatPanel.classList.remove('open');
-    chatPanel.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('chat-open');
-    if (chatLastFocus && chatLastFocus.focus) chatLastFocus.focus();
-  }
-  function resetChat() {
-    if (chatBusy) return;
-    chatHistory = [];
-    saveChat();
-    renderChat();
-    chatInput.focus();
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && chatPanel.classList.contains('open')) closeChat();
-  });
-  chatInput.addEventListener('input', function () {
-    chatInput.style.height = 'auto';
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
-  });
-  chatInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.innerWidth > 768) {
-      e.preventDefault();
-      chatForm.requestSubmit ? chatForm.requestSubmit() : sendChat(chatInput.value);
-    }
-  });
-  chatForm.addEventListener('submit', function (e) { e.preventDefault(); sendChat(chatInput.value); });
-
-  function sendChat(text) {
-    text = (text || '').trim();
-    if (!text || chatBusy) return;
-    chatBusy = true;
-    chatSend.disabled = true;
-    var chips = chatLog.querySelector('.chat-chips');
-    if (chips) chips.remove();
-    chatInput.value = '';
-    chatInput.style.height = 'auto';
-    addMsg('me', text);
-    chatHistory.push({ role: 'user', content: text });
-    saveChat();
-
-    var bubble = addMsg('bot', '');
-    bubble.innerHTML = '<span class="chat-typing" aria-label="답변 작성 중"><i></i><i></i><i></i></span>';
-    var answer = '';
-
-    function finish(ok) {
-      chatBusy = false;
-      chatSend.disabled = false;
-      if (ok && answer.trim()) {
-        chatHistory.push({ role: 'assistant', content: answer });
-      } else {
-        chatHistory.pop(); // 실패한 질문은 기록에서 뺍니다
-      }
-      saveChat();
-    }
-    function fail(msg) {
-      bubble.className = 'chat-msg err';
-      bubble.textContent = msg || '잠시 연결이 원활하지 않아요. 조금 뒤에 다시 시도해 주세요.';
-      finish(false);
-    }
-
-    fetch(CHAT_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: chatHistory })
-    }).then(function (res) {
-      if (!res.ok) {
-        return res.json().catch(function () { return {}; }).then(function (j) { fail(j.error); });
-      }
-      if (!res.body || !res.body.getReader) {
-        return res.text().then(function (t) { answer = t; bubble.innerHTML = chatFormat(answer); finish(true); });
-      }
-      var reader = res.body.getReader();
-      var dec = new TextDecoder();
-      function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) { answer += dec.decode(); bubble.innerHTML = chatFormat(answer); finish(true); return; }
-          answer += dec.decode(r.value, { stream: true });
-          bubble.innerHTML = chatFormat(answer);
-          var nearBottom = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 120;
-          if (nearBottom) chatLog.scrollTop = chatLog.scrollHeight;
-          return pump();
-        });
-      }
-      return pump();
-    }).catch(function () {
-      if (answer) { finish(true); } else { fail(); }
-    });
   }
 
   var bgm = document.getElementById('bgm');
