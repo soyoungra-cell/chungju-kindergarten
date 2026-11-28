@@ -1,0 +1,7 @@
+# 챗봇이 읽을 참고자료 목록입니다. 한 줄에 파일 이름 하나씩 적어요.
+# 새 자료를 넣으려면 이 폴더에 .md 파일을 올리고 여기에 이름을 추가하세요.
+01_center_info.md
+02_orientation.md
+03_counsel_guide.md
+04_counsel_script.md
+05_gyeonggi_casebook.md

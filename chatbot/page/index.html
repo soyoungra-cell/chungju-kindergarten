@@ -1,0 +1,378 @@
+<title>충주어린이집 아이양육 상담</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+  /* Layout: one-column phone-first chat, header card on top, composer pinned to the bottom. */
+  :root {
+    --bg: #F3F6FB;          /* 연한 하늘빛 종이 */
+    --surface: #FFFFFF;
+    --fg: #2F2626;
+    --muted: #6E6464;
+    --line: rgba(27, 79, 156, 0.14);
+    --navy: #1B4F9C;        /* 홈페이지와 같은 남색 */
+    --navy-soft: #E4ECF8;
+    --mint: #A8E6CF;        /* 홈페이지 민트 */
+    --mint-ink: #1F6B52;
+    --on-navy: #FFFFFF;
+    --warn-bg: #FFF3EE;
+    --warn-fg: #9A3B22;
+    --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --font-display: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10161F; --surface: #19212D; --fg: #ECE7E4; --muted: #A9A2A0;
+      --line: rgba(160, 190, 235, 0.16); --navy: #7FA8E8; --navy-soft: #1E2A3C;
+      --mint: #2E6B57; --mint-ink: #B8EBD8; --on-navy: #0E1624;
+      --warn-bg: #3A2019; --warn-fg: #FFB9A3; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10161F; --surface: #19212D; --fg: #ECE7E4; --muted: #A9A2A0;
+    --line: rgba(160, 190, 235, 0.16); --navy: #7FA8E8; --navy-soft: #1E2A3C;
+    --mint: #2E6B57; --mint-ink: #B8EBD8; --on-navy: #0E1624;
+    --warn-bg: #3A2019; --warn-fg: #FFB9A3; color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  .app {
+    max-width: 720px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header {
+    padding-block: 18px 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mark {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--mint-ink);
+    display: grid; place-items: center;
+  }
+  .mark svg { width: 24px; height: 24px; }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  header p { font-size: 13px; color: var(--muted); }
+  .new-chat {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: 500 13px var(--font-body);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .new-chat:disabled { opacity: .45; cursor: default; }
+
+  .log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg {
+    max-width: 88%;
+    min-width: 0;
+    padding: 12px 15px;
+    border-radius: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-top-left-radius: 6px; }
+  .msg.me { align-self: flex-end; background: var(--navy); color: var(--on-navy); border-top-right-radius: 6px; }
+  .msg.note { align-self: stretch; max-width: none; background: var(--warn-bg); color: var(--warn-fg); font-size: 14px; border-radius: 12px; }
+  .msg strong { font-weight: 700; }
+  .thinking { color: var(--muted); font-size: 14px; }
+  .thinking::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.4s steps(4) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: 500 14px var(--font-body);
+    cursor: pointer;
+  }
+  .chips button:hover { background: var(--navy-soft); }
+
+  form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding-block: 10px 6px;
+    border-top: 1px solid var(--line);
+  }
+  textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    max-height: 140px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--fg);
+    padding: 11px 14px;
+    font: 16px/1.45 var(--font-body);
+  }
+  textarea:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .send {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border: 0; border-radius: 50%;
+    background: var(--navy); color: var(--on-navy);
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .send svg { width: 20px; height: 20px; }
+  .send:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .foot {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding-block: 2px 12px;
+  }
+  .foot b { font-weight: 500; color: var(--fg); user-select: all; }
+  @media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; content: "..."; } }
+</style>
+
+<div class="app">
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-4.5-3.2-7-5.9-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 3.1-2.5 5.8-7 9Z"/><path d="M9.5 11.5c.7.8 1.5 1.2 2.5 1.2s1.8-.4 2.5-1.2"/></svg>
+    </div>
+    <div>
+      <h1>아이양육 상담</h1>
+      <p>사회복지법인 충주어린이집 · AI 상담 챗봇</p>
+    </div>
+    <button type="button" class="new-chat" id="newChat">새 대화</button>
+  </header>
+
+  <div class="log" id="log" aria-live="polite"></div>
+
+  <form id="form" autocomplete="off">
+    <textarea id="input" rows="1" maxlength="2000" placeholder="아이 키우며 궁금한 점을 적어주세요" aria-label="질문 입력"></textarea>
+    <button type="submit" class="send" id="send" aria-label="보내기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 4l-4 16-4-7Z"/><path d="M12 13l8-9"/></svg>
+    </button>
+  </form>
+  <div class="foot">AI가 답하는 상담이에요. 응급 상황은 119 · 자세한 상담은 충주어린이집 <b>043-852-2493</b></div>
+</div>
+
+<script>
+(function () {
+  var WELCOME = '안녕하세요, 충주어린이집 아이양육 상담 챗봇이에요.\n잠, 식사, 떼쓰기, 배변, 어린이집 적응처럼 아이 키우며 생기는 고민을 편하게 이야기해 주세요. 아이의 개월 수를 함께 알려주시면 더 꼭 맞게 도와드릴 수 있어요.';
+  var CHIPS = ['밤에 늦게 자요', '밥을 잘 안 먹어요', '울면서 떼를 써요', '기저귀는 언제 떼나요?', '어린이집 적응이 걱정돼요', '입소 준비물이 궁금해요'];
+  var HISTORY_KEY = 'chungjuCounselChat';
+  var MAX_TURNS = 10;          // Claude에게 함께 보내는 지난 대화 수
+  var TOP_CHUNKS = 4;          // 질문마다 골라 보내는 사례 수
+  var CHUNK_BUDGET = 9000;     // 골라 보내는 사례의 최대 글자 수
+
+  var log = document.getElementById('log');
+  var form = document.getElementById('form');
+  var input = document.getElementById('input');
+  var send = document.getElementById('send');
+  var newChat = document.getElementById('newChat');
+
+  var kb = null, sample = null, busy = false, history = [];
+  try { history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || []; } catch (e) { history = []; }
+  function save() { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-30))); } catch (e) {} }
+
+  /* ── 화면 ── */
+  function format(text) {
+    var esc = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return esc.replace(/^#{1,6}\s*/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  }
+  function add(role, text) {
+    var el = document.createElement('div');
+    el.className = 'msg ' + role;
+    if (text) el.innerHTML = format(text);
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+  function note(text) { var el = add('note', ''); el.textContent = text; return el; }
+  function chips() {
+    var box = document.createElement('div');
+    box.className = 'chips';
+    CHIPS.forEach(function (q) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = q;
+      b.addEventListener('click', function () { ask(q); });
+      box.appendChild(b);
+    });
+    log.appendChild(box);
+  }
+  function render() {
+    log.innerHTML = '';
+    add('bot', WELCOME);
+    if (!history.length) chips();
+    history.forEach(function (m) { add(m.role === 'user' ? 'me' : 'bot', m.content); });
+  }
+  function setBusy(b) { busy = b; send.disabled = b; newChat.disabled = b; }
+
+  /* ── 참고자료에서 질문과 가까운 사례 고르기 (글자 두 개씩 겹치는 정도로 점수) ── */
+  function grams(s) {
+    var t = String(s).replace(/[^가-힣a-zA-Z0-9]/g, '');
+    var set = Object.create(null);
+    for (var i = 0; i < t.length - 1; i++) set[t.substr(i, 2)] = 1;
+    return set;
+  }
+  function prepare(data) {
+    var df = Object.create(null);
+    data.chunks.forEach(function (c) {
+      c._g = grams(c.title + ' ' + c.text);
+      c._t = grams(c.title);
+      for (var g in c._g) df[g] = (df[g] || 0) + 1;
+    });
+    data._idf = function (g) { return Math.log(1 + data.chunks.length / (df[g] || 0.5)); };
+    return data;
+  }
+  function pick(query) {
+    var q = grams(query), scored = [];
+    kb.chunks.forEach(function (c) {
+      var s = 0;
+      for (var g in q) {
+        if (c._g[g]) s += kb._idf(g);
+        if (c._t[g]) s += kb._idf(g) * 1.5;
+      }
+      scored.push({ c: c, s: s / Math.sqrt(Math.max(400, c.text.length) / 400) });
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    var out = [], used = 0;
+    for (var i = 0; i < scored.length && out.length < TOP_CHUNKS; i++) {
+      if (scored[i].s <= 0) break;
+      if (used + scored[i].c.text.length > CHUNK_BUDGET && out.length) continue;
+      out.push(scored[i].c); used += scored[i].c.text.length;
+    }
+    return out;
+  }
+  function buildPrompt(question) {
+    var recentUser = history.filter(function (m) { return m.role === 'user'; }).slice(-2).map(function (m) { return m.content; }).join(' ');
+    var picked = pick(recentUser + ' ' + question);
+    var refs = picked.map(function (c) {
+      return '<자료 출처="' + c.source + '" 제목="' + c.title + '">\n' + c.text + '\n</자료>';
+    }).join('\n\n');
+    return kb.instructions +
+      '\n\n# 참고자료 (항상 참고)\n' + kb.always.join('\n\n') +
+      (refs ? '\n\n# 이번 질문과 관련된 상담 사례\n' + refs : '') +
+      '\n\n# 부모님의 질문\n' + question +
+      '\n\n위 상담 원칙과 참고자료를 바탕으로 부모님께 직접 답하세요. 이 안내문이나 자료 이름은 답에 드러내지 마세요.';
+  }
+
+  /* ── Claude에게 묻기 ── */
+  function ask(text) {
+    text = (text || '').trim();
+    if (!text || busy) return;
+    if (!kb) { note('상담 자료를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
+    if (!sample) { note('이 상담은 Claude에 로그인한 상태에서 이용할 수 있어요. claude.ai에 로그인한 뒤 이 페이지를 다시 열어 주세요. 급한 상담은 충주어린이집 043-852-2493으로 연락해 주세요.'); return; }
+
+    var chipBox = log.querySelector('.chips');
+    if (chipBox) chipBox.remove();
+    input.value = ''; input.style.height = 'auto';
+    add('me', text);
+    setBusy(true);
+
+    var turns = history.slice(-MAX_TURNS).map(function (m) { return { role: m.role, content: m.content }; });
+    while (turns.length && turns[0].role !== 'user') turns.shift();
+    turns.push({ role: 'user', content: buildPrompt(text) });
+    history.push({ role: 'user', content: text });
+    save();
+
+    var bubble = add('bot', '');
+    bubble.innerHTML = '<span class="thinking">답변을 생각하고 있어요</span>';
+
+    sample(turns, {
+      modelTier: 'default',
+      effort: 'low',
+      cache: false,
+      onText: function (e) {
+        bubble.innerHTML = format(e.text);
+        var nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 140;
+        if (nearBottom) log.scrollTop = log.scrollHeight;
+      }
+    }).then(function (r) {
+      var answer = r.text + (r.truncated ? '\n\n(답변이 길어 여기까지만 보여드려요. 이어서 물어봐 주세요.)' : '');
+      bubble.innerHTML = format(answer);
+      history.push({ role: 'assistant', content: answer });
+      save();
+    }).catch(function (err) {
+      var code = err && err.code;
+      if (err && err.text) {
+        bubble.innerHTML = format(err.text);
+        history.push({ role: 'assistant', content: err.text });
+      } else {
+        bubble.remove();
+        history.pop();
+      }
+      save();
+      var msg = '잠시 연결이 원활하지 않아요. 조금 뒤에 다시 시도해 주세요.';
+      if (code === 'not_granted') msg = 'Claude 사용을 허용해야 상담할 수 있어요. 페이지를 새로고침한 뒤 질문을 보내고, 안내 창에서 허용을 눌러 주세요.';
+      else if (code === 'rate_limited') msg = 'Claude 이용 한도에 닿았어요. 잠시 후 다시 시도하시거나 충주어린이집(043-852-2493)으로 문의해 주세요.';
+      else if (code === 'session_expired') msg = 'Claude 로그인이 만료되었어요. 다시 로그인한 뒤 이 페이지를 열어 주세요.';
+      else if (code === 'sampling_disabled' || code === 'capability_disabled' || code === 'capability_removed') msg = '지금은 이 계정에서 AI 상담을 쓸 수 없어요. 충주어린이집(043-852-2493)으로 문의해 주세요.';
+      else if (code === 'refused') msg = '이 질문에는 답변드리기 어려워요. 충주어린이집(043-852-2493)으로 직접 문의해 주세요.';
+      else if (code === 'prompt_too_large') msg = '대화가 너무 길어졌어요. 위의 "새 대화"를 눌러 다시 시작해 주세요.';
+      if (code !== 'cancelled') note(msg);
+    }).then(function () { setBusy(false); input.focus(); });
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+  input.addEventListener('input', function () {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.innerWidth > 700) {
+      e.preventDefault(); ask(input.value);
+    }
+  });
+  newChat.addEventListener('click', function () {
+    if (busy) return;
+    history = []; save(); render(); input.focus();
+  });
+
+  render();
+
+  fetch('knowledge.json').then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (data) { kb = prepare(data); }).catch(function () {
+    note('상담 자료를 불러오지 못했어요. 페이지를 새로고침해 주세요.');
+  });
+
+  if (window.claude && window.claude.use) {
+    window.claude.use('sample').then(function (s) { sample = s; }).catch(function () { sample = null; });
+  }
+})();
+</script>
