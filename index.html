@@ -1422,11 +1422,38 @@
       80%  { top: 42%; left: 42%; }
       100% { top: 20%; left: 10%; }
     }
+    /* 마우스를 올리거나(키보드로 선택하면) 그 자리에 멈춥니다 */
+    .chatbot-float:hover,
+    .chatbot-float:has(:focus-visible),
+    .chatbot-float.paused { animation-play-state: paused; }
     .cf-bubble {
       display: block;
+      position: relative;
       animation: cfPulse 2s ease-in-out infinite;
     }
-    .cf-bubble:hover { animation-play-state: paused; }
+    .chatbot-float:hover .cf-bubble,
+    .chatbot-float:has(:focus-visible) .cf-bubble,
+    .chatbot-float.paused .cf-bubble { animation-play-state: paused; }
+    .cf-label {
+      position: absolute;
+      left: 50%; top: calc(100% + 6px);
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease;
+    }
+    .chatbot-float:hover .cf-label,
+    .chatbot-float:has(:focus-visible) .cf-label,
+    .chatbot-float.paused .cf-label { opacity: 1; }
+    .cf-bubble:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; border-radius: 50%; }
     .cf-badge-img {
       display: block;
       width: 96px;
@@ -1455,15 +1482,17 @@
     }
     .chatbot-float.hidden { display: none; }
     @media (max-width: 768px) {
-      .chatbot-float {
-        animation: none;
-        top: auto !important;
-        left: auto !important;
-        bottom: 84px;
-        right: 16px;
-        transform: none;
-      }
+      /* 휴대폰에서도 천천히 돌아다니되, 화면 가장자리와 상단 메뉴는 피합니다 */
+      .chatbot-float { animation: cfRoamMobile 36s ease-in-out infinite; }
       .cf-badge-img { width: 76px; height: 76px; }
+    }
+    @keyframes cfRoamMobile {
+      0%   { top: 24%; left: 22%; }
+      20%  { top: 62%; left: 76%; }
+      40%  { top: 30%; left: 74%; }
+      60%  { top: 74%; left: 24%; }
+      80%  { top: 46%; left: 50%; }
+      100% { top: 24%; left: 22%; }
     }
     @media (prefers-reduced-motion: reduce) {
       .chatbot-float { animation: none; }
@@ -2383,6 +2412,7 @@
   <button type="button" class="cf-close" onclick="closeChatbotFloat()" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
   <a href="https://claude.ai/artifact/F6feWagacSPeaR3PNd1fcc" target="_blank" rel="noopener" class="cf-bubble">
     <img src="images/chatbot-badge.png" alt="충주어린이집 아이양육챗봇 - 클릭하여 상담하기" class="cf-badge-img">
+    <span class="cf-label" aria-hidden="true">눌러서 질문하기</span>
   </a>
 </div>
 
@@ -2393,6 +2423,11 @@
   if (sessionStorage.getItem('chatbotFloatClosed') === '1') {
     chatbotFloat.classList.add('hidden');
   }
+  chatbotFloat.addEventListener('touchstart', function () {
+    chatbotFloat.classList.add('paused');
+    clearTimeout(chatbotFloat._resume);
+    chatbotFloat._resume = setTimeout(function () { chatbotFloat.classList.remove('paused'); }, 3000);
+  }, { passive: true });
   function closeChatbotFloat() {
     chatbotFloat.classList.add('hidden');
     sessionStorage.setItem('chatbotFloatClosed', '1');
